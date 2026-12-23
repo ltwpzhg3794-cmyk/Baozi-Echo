@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./icon.png"><link rel="icon" href="./icon.png">
 
 
-<meta name="echo-a0a54733ae1e-page" content="8.7"><style>#packButton,#saveState{display:none!important}</style><link rel="manifest" href="./game.webmanifest"></head>
+<meta name="echo-a0a54733ae1e-page" content="8.7"><style>#packButton,#saveState{display:none!important}</style><link rel="manifest" href="./game.webmanifest"><style>#boot .loadOps #lightEntry{border-color:#ffa361b5;color:#ffbd86} #boot .loadOps button:active{filter:brightness(1.3)} #loadText{min-height:1.6em} #boot .launchRow strong{font-variant-numeric:tabular-nums}</style></head>
 <body><style>
 html,body{background:#09111b;margin:0;color-scheme:dark}
 #echoHelp{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:radial-gradient(ellipse at 75% 0,#1a3045,transparent 77%),#080f17;color:#f1f6ff;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
@@ -27,9 +27,9 @@ html,body{background:#09111b;margin:0;color-scheme:dark}
 @keyframes echoLink{from{visibility:hidden}to{visibility:visible}}
 </style>
 <div id="echoHelp"><article>
-<b>回响<small>ECHO / 8.7</small></b><section></section>
-<p id="echoMessage" role="status">正在启动游戏…</p>
-<nav id="echoLinks"><a href="./" id="echoRepair">重新载入游戏</a><a href="./" id="echoRestart">返回主入口</a></nav>
+<b>回响<small>BAOZI / 8.7</small></b><section></section>
+<p id="echoMessage" role="status">正在读取关卡…</p>
+<nav id="echoLinks"><a href="./" id="echoRepair">重新载入游戏</a><a href="./Baozi-Play.html" id="echoRestart">单页启动</a></nav>
 </article></div>
 <script>
 (()=>{
@@ -39,7 +39,7 @@ html,body{background:#09111b;margin:0;color-scheme:dark}
  const filename=/^(index|40|m|play|online|levels|duo|sound|battle)\.html$/.test(dest)?dest:'play.html';
  const bypass='./safe.html?entry='+encodeURIComponent(filename)+'&v='+Date.now();
  $('echoRepair').href='./?repair='+Date.now();
- $('echoRestart').href='./';
+ $('echoRestart').href='./Baozi-Play.html';
  let timer,lostTimer,finished=false,why='',mark=0;
  const lost=new Set();
  function help(msg,reason){
@@ -1073,82 +1073,174 @@ html.homeApp [data-screen],html.immersive #boot [data-screen]{display:none!impor
   <div class="launchRow"><span id="stage" role="status">启动游戏</span><strong id="percent">0%</strong></div>
   <div id="loadTrack"><i id="loadFill"></i></div>
   <p id="loadText">仅读取开局资源，使用相机时再加载衣服识别。</p>
-  <div class="loadOps"><button id="nextPart" hidden>继续加载</button><button id="lightEntry" hidden>直接打开整包</button></div>
+  <div class="loadOps"><button id="nextPart" hidden>重试未完成部分</button><button id="lightEntry" hidden>单页启动</button></div>
  </section>
 </div>
-<script>window.echoRelease="a0a54733ae1e";window.echoSaved=Promise.resolve(false);</script><script>(async()=>{
- const parts=[{"name": "Baozi-aed152b716-1.bin", "size": 98560, "sha": "e18d4f6a993e08901a84ce28c53b0d52efb1ea6ef3ec7493594bfb763e48f965"}, {"name": "Baozi-aed152b716-2.bin", "size": 98560, "sha": "ad76dadaa8fdd203859651a6300a63c3a2ff17777fb40d69bee5d16cbdd0c76f"}, {"name": "Baozi-aed152b716-3.bin", "size": 98560, "sha": "a858a5c167c8bd6a4c899f6ab6c1713cc0319cd27405bd85de1d7964cd0e5041"}, {"name": "Baozi-aed152b716-4.bin", "size": 98560, "sha": "f7ac8c273e32fc7de4057f9e740dfba46695f782804b367b583e170984d99f7e"}, {"name": "Baozi-aed152b716-5.bin", "size": 98560, "sha": "3e4b010a6e66ff71ad30a6e023b0175295331ff5af361160b4be687bd01e1d41"}, {"name": "Baozi-aed152b716-6.bin", "size": 98560, "sha": "b1aef41ad9ab74945959a1446a64bca00762d641011671d61eb8727c3a221f00"}, {"name": "Baozi-aed152b716-7.bin", "size": 98560, "sha": "d7bb2380fea11ce2785dcf1306f2e511ba09c6bf90b5ee5820ce54b98836c556"}, {"name": "Baozi-aed152b716-8.bin", "size": 98560, "sha": "a6bc2fc72bb78c2eefb63c4a2284312735f94f4d3760a93894094c80f6a1064a"}, {"name": "Baozi-aed152b716-9.bin", "size": 98560, "sha": "17467e9997b18acff5b8630a7b911d55aa651a4b830c9cff4a8632693908a5a8"}, {"name": "Baozi-aed152b716-10.bin", "size": 30164, "sha": "7e99e30fed637a9371054ba54aace8bfc8773a8281cbd3dd7318c6c51f9110c9"}],full={"name": "Baozi-Echo-8.7-aed152b716.js", "size": 1821956, "sha": "aed152b7164f3993123240404dc4745b51b2abf5c65a7236e8f79dccac85cb99"},release="aed152b716";
- const $=id=>document.getElementById(id),retry=$('nextPart'),whole=$('lightEntry');
- const msg=(a,b)=>{$('stage').textContent=a;$('loadText').textContent=b};
- const meter=n=>{$('loadFill').style.width=n+'%';$('percent').textContent=n+'%'};
- const old=new URLSearchParams(location.search).has('repair');
+<script>window.echoRelease="a0a54733ae1e";window.echoSaved=Promise.resolve(false);</script><script>(()=>{
+'use strict';
+const parts=[{"name": "Baozi-aed152b716-1.bin", "size": 98560, "sha": "e18d4f6a993e08901a84ce28c53b0d52efb1ea6ef3ec7493594bfb763e48f965"}, {"name": "Baozi-aed152b716-2.bin", "size": 98560, "sha": "ad76dadaa8fdd203859651a6300a63c3a2ff17777fb40d69bee5d16cbdd0c76f"}, {"name": "Baozi-aed152b716-3.bin", "size": 98560, "sha": "a858a5c167c8bd6a4c899f6ab6c1713cc0319cd27405bd85de1d7964cd0e5041"}, {"name": "Baozi-aed152b716-4.bin", "size": 98560, "sha": "f7ac8c273e32fc7de4057f9e740dfba46695f782804b367b583e170984d99f7e"}, {"name": "Baozi-aed152b716-5.bin", "size": 98560, "sha": "3e4b010a6e66ff71ad30a6e023b0175295331ff5af361160b4be687bd01e1d41"}, {"name": "Baozi-aed152b716-6.bin", "size": 98560, "sha": "b1aef41ad9ab74945959a1446a64bca00762d641011671d61eb8727c3a221f00"}, {"name": "Baozi-aed152b716-7.bin", "size": 98560, "sha": "d7bb2380fea11ce2785dcf1306f2e511ba09c6bf90b5ee5820ce54b98836c556"}, {"name": "Baozi-aed152b716-8.bin", "size": 98560, "sha": "a6bc2fc72bb78c2eefb63c4a2284312735f94f4d3760a93894094c80f6a1064a"}, {"name": "Baozi-aed152b716-9.bin", "size": 98560, "sha": "17467e9997b18acff5b8630a7b911d55aa651a4b830c9cff4a8632693908a5a8"}, {"name": "Baozi-aed152b716-10.bin", "size": 30164, "sha": "7e99e30fed637a9371054ba54aace8bfc8773a8281cbd3dd7318c6c51f9110c9"}], full={"name": "Baozi-Echo-8.7-aed152b716.js", "size": 1821956, "sha": "aed152b7164f3993123240404dc4745b51b2abf5c65a7236e8f79dccac85cb99"}, release="aed152b716";
+const $=id=>document.getElementById(id), retry=$('nextPart'), single=$('lightEntry');
+const root=document.baseURI, repair=new URLSearchParams(location.search).has('repair');
+const total=parts.reduce((n,p)=>n+p.size,0);
+const mem=new Map();
+let current, launched=false, cache=null;
+const message=(title,detail)=>{$('stage').textContent=title;$('loadText').textContent=detail};
+const fmt=b=>(b/1048576).toFixed(2)+' MB';
+const meter=n=>{$('loadFill').style.transform='scaleX('+n/100+')';$('percent').textContent=n+'%'};
+const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
+const short=async(p,ms)=>Promise.race([p.catch(()=>null),delay(ms).then(()=>null)]);
+const url=a=>new URL(a.name,root).href;
+function cancel(t){
+ if(!t||t.closed)return;
+ t.closed=true;clearInterval(t.clock);
+ for(const c of t.active)c.abort()
+}
+function live(t){return current===t&&!t.closed&&!launched}
+async function valid(data,item){
+ if(!data||data.byteLength!==item.size)return false;
+ if(!window.crypto?.subtle)return true;
+ const digest=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')===item.sha
+}
+async function cached(t,a){
+ if(mem.has(a.name))return mem.get(a.name);
+ if(!cache||repair)return null;
+ const result=await short((async()=>{
+   let r=await cache.match(url(a));if(!r)return null;
+   let b=await r.arrayBuffer();return await valid(b,a)?b:null
+ })(),500);
+ if(live(t)&&result)mem.set(a.name,result);
+ return result
+}
+function progress(t,item,size){
+ if(!live(t))return;
+ if(size>(t.received.get(item.name)||0)){
+    t.received.set(item.name,size);t.last=Date.now()
+ }
+ const n=parts.reduce((s,a)=>s+(t.received.get(a.name)||0),0);
+ const m=t.received.get(full.name)||0;
+ const all=m/full.size>n/total;
+ const percent=Math.floor(Math.max(m/full.size,n/total)*95);
+ meter(percent);
+ message(t.backup?'正在载入备用资源':'正在载入回响',(all?'整包 ':'关卡 ')+fmt(all?m:n)+' / '+fmt(all?full.size:total))
+}
+async function pull(t,a,pass){
+ const c=new AbortController();t.active.add(c);
+ let id,expire;
+ const stop=new Promise((_,fail)=>{expire=()=>{fail(Error('idle'));c.abort()}});
+ const tick=()=>{clearTimeout(id);id=setTimeout(expire,a===full?23000:12000)};
+ tick();
+ try{
+  return await Promise.race([stop,(async()=>{
+    const resp=await fetch(url(a)+(pass?'?retry='+t.id+'-'+pass:''),{signal:c.signal,cache:pass||repair?'reload':'default'});
+    if(!resp.ok||resp.redirected)throw Error('response');
+    tick();
+    let bytes;
+    if(resp.body&&resp.body.getReader){
+      const reader=resp.body.getReader();let length=0;
+      const out=new Uint8Array(a.size);
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        if(!live(t)||length+value.length>a.size){c.abort();throw Error('size')}
+        out.set(value,length);length+=value.length;tick();progress(t,a,length)
+      }
+      if(length!==a.size)throw Error('incomplete');
+      bytes=out.buffer
+    }else bytes=await resp.arrayBuffer();
+    if(!live(t)||!await valid(bytes,a))throw Error('data');
+    if(!live(t))throw Error('stopped');
+    mem.set(a.name,bytes);
+    if(cache)cache.put(url(a),new Response(bytes)).catch(()=>{});
+    progress(t,a,a.size);return bytes
+  })()])
+ }finally{clearTimeout(id);t.active.delete(c)}
+}
+function launch(t,bytes){
+ if(!live(t))return;
+ cancel(t);launched=true;mem.clear();
+ meter(100);message('启动游戏','正在准备场景和装备…');
+ const script=document.createElement('script'),src=URL.createObjectURL(new Blob([bytes],{type:'application/javascript'}));
+ script.onload=script.onerror=()=>{URL.revokeObjectURL(src);if(!window.baoziLoaded)window.echoTrouble()};
+ script.src=src;document.body.appendChild(script)
+}
+function pause(t,reason){
+ if(!live(t))return;
+ cancel(t);retry.hidden=single.hidden=false;retry.textContent='继续加载';
+ message(reason,'已保留完整的部分。可以继续加载或直接打开单页版。')
+}
+async function whole(t){
+ if(t.full||!live(t))return;
+ t.full=true;t.backup=true;
+ retry.hidden=single.hidden=false;
+ message('正在切换下载方式','已保留进度，同时尝试整包载入。');
+ try{
+  const data=await pull(t,full,0);launch(t,data)
+ }catch(e){t.fullFailed=true;if(t.partsFailed)pause(t,'下载已暂停')}
+}
+async function start(){
+ if(launched)return location.replace('./Baozi-Play.html');
+ cancel(current);
+ const t=current={id:Date.now(),last:Date.now(),active:new Set(),received:new Map(),closed:false};
+ retry.hidden=true;retry.textContent='重试未完成部分';single.hidden=false;
  window.echoLoading();
- if('serviceWorker' in navigator&&isSecureContext){
-   const setup=()=>navigator.serviceWorker.register('./offline.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
-   setup();
-   addEventListener('echo-started',()=>{if(!navigator.serviceWorker.controller)setup()},{once:true})
+ message('正在载入回响','首次启动约需下载 1 MB。遇到卡顿可点「单页启动」。');
+ meter(0);
+ t.clock=setInterval(()=>{
+   if(!live(t))return;
+   const gap=Date.now()-t.last;
+   if(gap>3500)retry.hidden=false;
+   if(gap>9000&&!t.full)whole(t);
+   if(gap>35000)pause(t,'下载已暂停')
+ },500);
+ if(!cache&&'caches' in window)cache=await short(caches.open('baozi-echo-launch-'+release),500);
+ if(!live(t))return;
+ const saved=await cached(t,full);
+ if(saved)return launch(t,saved);
+ if(typeof DecompressionStream!=='function'){
+   t.partsFailed=true;return whole(t)
  }
- let store,active=false,executed=false;
- try{store=await caches.open('baozi-echo-launch-'+release)}catch{}
- const memory=new Map();
- async function read(a){
-  if(memory.has(a.name))return memory.get(a.name);
-  const url=new URL(a.name,document.baseURI).href;
-  for(let pass=0;pass<3;pass++){
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),pass===0?48000:85000);
-   try{
-     let saved=false,r;
-     if(!pass&&store&&!old)try{r=await store.match(url);saved=!!r}catch{}
-     if(!r)r=await fetch(url,{cache:pass||old?'reload':'default',signal:ctrl.signal});
-     if(!r.ok||r.redirected)throw Error('network');
-     const data=await r.arrayBuffer();
-     if(data.byteLength!==a.size)throw Error('incomplete');
-     if(window.crypto?.subtle){
-       const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-       if(hash!==a.sha)throw Error('outdated')
+ let pos=0;
+ const pending=[],chunks=await Promise.all(parts.map(async(a,i)=>{
+   const data=await cached(t,a);
+   if(data)progress(t,a,a.size);else pending.push(i);
+   return data
+ }));
+ async function worker(){
+   while(live(t)&&pos<pending.length){
+     const idx=pending[pos++],a=parts[idx];
+     for(let i=0;i<2&&live(t);i++){
+       try{chunks[idx]=await pull(t,a,i);break}
+       catch{
+        if(!live(t))return;
+        if(navigator.onLine===false){pause(t,'网络已断开');return}
+        if(i===1){t.partsFailed=true;whole(t);if(t.fullFailed)pause(t,'下载已暂停')}
+       }
      }
-     if(store&&!saved)try{await store.put(url,new Response(data))}catch{}
-     memory.set(a.name,data);
-     return data
-   }catch(e){
-     if(pass===2||!navigator.onLine)throw e;
-     await new Promise(ok=>setTimeout(ok,500*pass+200));
-   }finally{clearTimeout(timer)}
-  }
- }
- async function run(useFull=false){
-  if(executed)return location.replace('./?repair='+Date.now());
-  if(active)return;
-  active=true;retry.hidden=whole.hidden=true;window.echoLoading();
-  const compact=!useFull&&typeof DecompressionStream==='function';
-  const list=compact?parts:[full],total=list.reduce((sum,p)=>sum+p.size,0);
-  let i=0,done=0,failed=false;
-  const chunks=[];
-  msg('正在载入回响','首次打开需下载约 '+(total/1048576).toFixed(1)+' MB，已完成的部分会自动保存。');meter(0);
-  async function part(){
-   while(!failed&&i<list.length){
-    const slot=i++,a=list[slot];
-    try{chunks[slot]=await read(a)}catch(e){failed=true;throw e}
-    done+=a.size;meter(Math.floor(done*95/total));
-    msg('正在载入回响','已读取 '+(done/1048576).toFixed(2)+' / '+(total/1048576).toFixed(2)+' MB')
    }
-  }
-  try{
-   const status=await Promise.allSettled([part(),part(),part(),part()]);
-   if(status.some(x=>x.status==='rejected'))throw Error('stalled');
-   let source=new Blob(chunks,{type:'application/javascript'});
-   if(compact)source=new Blob([await new Response(source.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()],{type:'application/javascript'});
-   if(source.size!==full.size)throw Error('size');
-   meter(100);msg('启动游戏','正在准备场景和装备…');
-   const script=document.createElement('script'),url=URL.createObjectURL(source);
-   script.onload=()=>{URL.revokeObjectURL(url);if(!window.baoziLoaded)window.echoTrouble()};
-   script.onerror=()=>{URL.revokeObjectURL(url);window.echoTrouble()};
-   script.src=url;executed=true;memory.clear();document.body.appendChild(script)
-  }catch{
-   active=false;retry.hidden=false;whole.hidden=!compact;
-   msg(navigator.onLine?'网络较慢，加载暂停':'网络暂时断开','已保存下载完成的部分。网络恢复后点「继续加载」。')
-  }
  }
- retry.onclick=()=>run();whole.onclick=()=>run(true);
- addEventListener('online',()=>{if(!executed&&!active)run()});run()
+ try{
+   await Promise.all([worker(),worker(),worker()]);
+   if(!live(t))return;
+   if(chunks.some(x=>!x))throw Error('missing');
+   message('正在准备游戏','已下载完成，正在解压…');
+   const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'));
+   const bytes=await new Response(stream).arrayBuffer();
+   if(!await valid(bytes,full))throw Error('invalid');
+   launch(t,bytes)
+ }catch{
+   t.partsFailed=true;whole(t);if(t.fullFailed)pause(t,'下载已暂停')
+ }
+}
+function run(){start().catch(()=>{if(!launched)pause(current,'暂时无法启动')})}
+retry.onclick=run;
+single.onclick=()=>{cancel(current);location.assign('./Baozi-Play.html')};
+addEventListener('offline',()=>{if(current&&!launched)pause(current,'网络已断开')});
+addEventListener('online',()=>{if(!launched&&current?.closed)run()});
+addEventListener('pageshow',e=>{if(e.persisted&&!launched)run()});
+run();
+if('serviceWorker' in navigator&&isSecureContext){
+ const setup=()=>navigator.serviceWorker.register('./offline.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+ setup();addEventListener('echo-started',()=>{if(!navigator.serviceWorker.controller)setup()},{once:true})
+}
 })();</script><!-- echo-ready-a0a54733ae1e --><!-- Baozi-complete --></body></html>
