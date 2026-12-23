@@ -1077,13 +1077,17 @@ html.homeApp [data-screen],html.immersive #boot [data-screen]{display:none!impor
  </section>
 </div>
 <script>window.echoRelease="a0a54733ae1e";window.echoSaved=Promise.resolve(false);</script><script>(async()=>{
- const parts=[{"name": "Baozi-a1dbbedf8f-1.bin", "size": 354304, "sha": "03b14f0240fa0a836f0e739c38e8d6ea8c954d060e07d02f98b070584e3b2adb"}, {"name": "Baozi-a1dbbedf8f-2.bin", "size": 354304, "sha": "5c51fd0dde2889dcc3e00a326eb97de2d0162975ad0f193741c12ef26e3e4b16"}, {"name": "Baozi-a1dbbedf8f-3.bin", "size": 354304, "sha": "e6aeb1ac27a3dd76c7364e3a16587a191db6afa32cafd5c264ce561706ad87a9"}, {"name": "Baozi-a1dbbedf8f-4.bin", "size": 354304, "sha": "db3a9163554cb9e4416c084ae2da4eeb97c86973dcf9386b5671b99d9ff65932"}, {"name": "Baozi-a1dbbedf8f-5.bin", "size": 43705, "sha": "e47da6f79a4e5699bdc34f832ec0a63edd7b56b6885dc14e473987469b54dd94"}],full={"name": "Baozi-Echo-8.7-a1dbbedf8f.js", "size": 2614203, "sha": "a1dbbedf8f8c9dd37097fb68a139f3fa53e3463a94d3339a955a4f8427f747b3"},release="a1dbbedf8f";
+ const parts=[{"name": "Baozi-aed152b716-1.bin", "size": 98560, "sha": "e18d4f6a993e08901a84ce28c53b0d52efb1ea6ef3ec7493594bfb763e48f965"}, {"name": "Baozi-aed152b716-2.bin", "size": 98560, "sha": "ad76dadaa8fdd203859651a6300a63c3a2ff17777fb40d69bee5d16cbdd0c76f"}, {"name": "Baozi-aed152b716-3.bin", "size": 98560, "sha": "a858a5c167c8bd6a4c899f6ab6c1713cc0319cd27405bd85de1d7964cd0e5041"}, {"name": "Baozi-aed152b716-4.bin", "size": 98560, "sha": "f7ac8c273e32fc7de4057f9e740dfba46695f782804b367b583e170984d99f7e"}, {"name": "Baozi-aed152b716-5.bin", "size": 98560, "sha": "3e4b010a6e66ff71ad30a6e023b0175295331ff5af361160b4be687bd01e1d41"}, {"name": "Baozi-aed152b716-6.bin", "size": 98560, "sha": "b1aef41ad9ab74945959a1446a64bca00762d641011671d61eb8727c3a221f00"}, {"name": "Baozi-aed152b716-7.bin", "size": 98560, "sha": "d7bb2380fea11ce2785dcf1306f2e511ba09c6bf90b5ee5820ce54b98836c556"}, {"name": "Baozi-aed152b716-8.bin", "size": 98560, "sha": "a6bc2fc72bb78c2eefb63c4a2284312735f94f4d3760a93894094c80f6a1064a"}, {"name": "Baozi-aed152b716-9.bin", "size": 98560, "sha": "17467e9997b18acff5b8630a7b911d55aa651a4b830c9cff4a8632693908a5a8"}, {"name": "Baozi-aed152b716-10.bin", "size": 30164, "sha": "7e99e30fed637a9371054ba54aace8bfc8773a8281cbd3dd7318c6c51f9110c9"}],full={"name": "Baozi-Echo-8.7-aed152b716.js", "size": 1821956, "sha": "aed152b7164f3993123240404dc4745b51b2abf5c65a7236e8f79dccac85cb99"},release="aed152b716";
  const $=id=>document.getElementById(id),retry=$('nextPart'),whole=$('lightEntry');
  const msg=(a,b)=>{$('stage').textContent=a;$('loadText').textContent=b};
  const meter=n=>{$('loadFill').style.width=n+'%';$('percent').textContent=n+'%'};
  const old=new URLSearchParams(location.search).has('repair');
  window.echoLoading();
- if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('./offline.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+ if('serviceWorker' in navigator&&isSecureContext){
+   const setup=()=>navigator.serviceWorker.register('./offline.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+   setup();
+   addEventListener('echo-started',()=>{if(!navigator.serviceWorker.controller)setup()},{once:true})
+ }
  let store,active=false,executed=false;
  try{store=await caches.open('baozi-echo-launch-'+release)}catch{}
  const memory=new Map();
@@ -1091,7 +1095,7 @@ html.homeApp [data-screen],html.immersive #boot [data-screen]{display:none!impor
   if(memory.has(a.name))return memory.get(a.name);
   const url=new URL(a.name,document.baseURI).href;
   for(let pass=0;pass<3;pass++){
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),pass===0?21500:40000);
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),pass===0?48000:85000);
    try{
      let saved=false,r;
      if(!pass&&store&&!old)try{r=await store.match(url);saved=!!r}catch{}
@@ -1120,7 +1124,7 @@ html.homeApp [data-screen],html.immersive #boot [data-screen]{display:none!impor
   const list=compact?parts:[full],total=list.reduce((sum,p)=>sum+p.size,0);
   let i=0,done=0,failed=false;
   const chunks=[];
-  msg('正在载入回响','首次打开会把关卡保存在这台设备上。');meter(0);
+  msg('正在载入回响','首次打开需下载约 '+(total/1048576).toFixed(1)+' MB，已完成的部分会自动保存。');meter(0);
   async function part(){
    while(!failed&&i<list.length){
     const slot=i++,a=list[slot];
@@ -1130,7 +1134,7 @@ html.homeApp [data-screen],html.immersive #boot [data-screen]{display:none!impor
    }
   }
   try{
-   const status=await Promise.allSettled([part(),part(),part()]);
+   const status=await Promise.allSettled([part(),part(),part(),part()]);
    if(status.some(x=>x.status==='rejected'))throw Error('stalled');
    let source=new Blob(chunks,{type:'application/javascript'});
    if(compact)source=new Blob([await new Response(source.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()],{type:'application/javascript'});

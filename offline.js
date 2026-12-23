@@ -1,16 +1,16 @@
-const version='2a74a806e9ec82',shellName='baozi-echo-shell-'+version,base=self.registration.scope;
+const version='7be2ac376b489e',shellName='baozi-echo-shell-'+version,base=self.registration.scope;
 const local=p=>new URL(p,base).href;
 const root=local('./');
-async function getShell(c){
- const r=await fetch(root,{cache:'no-cache'});
+async function getShell(c,initial=false){
+ const r=await fetch(root,{cache:initial?'force-cache':'no-cache'});
  if(!r.ok||r.redirected||!(await r.clone().text()).includes('<!-- Baozi-complete -->'))throw Error('invalid page');
  try{await c.put(root,r.clone())}catch{}
  return r
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shellName);
- await getShell(c);
- await Promise.allSettled(['icon.png','game.webmanifest'].map(x=>c.add(local(x))));
+ await getShell(c,true);
+ 
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -32,7 +32,7 @@ self.addEventListener('fetch',e=>{
      return Promise.race([net.catch(()=>saved),new Promise(ok=>setTimeout(()=>ok(saved),1500))])
    })());return
  }
- if(!/^(icon\.png|game\.webmanifest|loft\.webp|pair\.js|lib\/haptic\.js|vision\/[a-z_\-]+\.js)$/.test(key))return;
+ if(!/^(icon\.png|game\.webmanifest|loft\.webp|pair\.js|rack\.js|Baozi-compat\.js|lib\/haptic\.js|vision\/[a-z_\-]+\.js)$/.test(key))return;
  e.respondWith((async()=>{
     const c=await caches.open(shellName),old=await c.match(req);
     if(old)return old;
